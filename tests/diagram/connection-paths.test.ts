@@ -1,18 +1,14 @@
-import assert from 'node:assert/strict';
-import test from 'node:test';
-import { connection, field, table } from './diagram-fixtures.mjs';
-import { createModuleLoader } from '../module-loader.mjs';
+import { expect, test } from '@jest/globals';
+import { connection, field, table } from './diagram-fixtures';
+import type {
+  DiagramEdge,
+  DiagramItem,
+  DiagramNode,
+} from '../../src/dataset/domain/model';
+import { layoutDiagramWith } from '../../src/features/diagram-render/application/layout/layout-diagram';
+import { createConnectionGraph } from '../../src/features/diagram-render/application/scene/connection-graph';
 
-const load = await createModuleLoader();
-const { layoutDiagramWith } = await load(
-  '/src/features/diagram-render/application/layout/layout-diagram.ts',
-);
-
-const { createConnectionGraph } = await load(
-  '/src/features/diagram-render/application/scene/connection-graph.ts',
-);
-
-function indexPaths(nodes, edges) {
+function indexPaths(nodes: DiagramNode[], edges: DiagramEdge[]) {
   const { pathsThrough } = createConnectionGraph(
     layoutDiagramWith(
       nodes,
@@ -21,7 +17,8 @@ function indexPaths(nodes, edges) {
     ),
   );
 
-  return (item) => [...pathsThrough(item)].map(({ edge }) => edge.id).sort();
+  return (item: DiagramItem) =>
+    [...pathsThrough(item)].map(({ edge }) => edge.id).sort();
 }
 
 test(
@@ -65,15 +62,14 @@ test(
     );
 
     const chain = ['in', 'out', 'same-endpoint', 'upstream'];
-    assert.deepEqual(
-      paths(start),
-      [...chain, 'downstream', 'other-field', 'upstream-other'].sort(),
-    );
+    const tablePaths = [...chain, 'downstream', 'other-field', 'upstream-other'];
+    expect(paths(start)).toStrictEqual(tablePaths.sort());
 
-    assert.deepEqual(paths(key), chain);
-    assert.deepEqual(paths({ ...selected, type: 'edge' }), chain);
-    assert.deepEqual(paths(table('missing')), []);
-    assert.deepEqual(paths({ ...selected, id: 'missing', type: 'edge' }), []);
+    expect(paths(key)).toStrictEqual(chain);
+    expect(paths({ ...selected, type: 'edge' })).toStrictEqual(chain);
+    expect(paths(table('missing'))).toStrictEqual([]);
+    const missing = { ...selected, id: 'missing', type: 'edge' } as const;
+    expect(paths(missing)).toStrictEqual([]);
   },
 );
 
@@ -89,7 +85,7 @@ test(
       ],
     );
 
-    assert.deepEqual(paths(key), ['local', 'out']);
+    expect(paths(key)).toStrictEqual(['local', 'out']);
   },
 );
 
@@ -108,8 +104,8 @@ test(
       ],
     );
 
-    assert.deepEqual(paths(start), ['first', 'loop', 'parallel', 'return']);
-    assert.deepEqual(paths(isolated), []);
+    expect(paths(start)).toStrictEqual(['first', 'loop', 'parallel', 'return']);
+    expect(paths(isolated)).toStrictEqual([]);
   },
 );
 
@@ -143,8 +139,8 @@ test(
     );
 
     const expected = ['entry', 'exit', 'forward', 'return'];
-    assert.deepEqual(paths(key), expected);
-    assert.deepEqual(paths({ ...selected, type: 'edge' }), expected);
-    assert.deepEqual(paths(pivot), [...expected, 'other-field'].sort());
+    expect(paths(key)).toStrictEqual(expected);
+    expect(paths({ ...selected, type: 'edge' })).toStrictEqual(expected);
+    expect(paths(pivot)).toStrictEqual([...expected, 'other-field'].sort());
   },
 );

@@ -1,47 +1,49 @@
-import assert from 'node:assert/strict';
-import test from 'node:test';
-import { connection } from '../diagram-fixtures.mjs';
-import { createModuleLoader } from '../../module-loader.mjs';
+import { expect, test } from '@jest/globals';
+import { connection, table } from '../diagram-fixtures';
+import type { DiagramItem } from '../../../src/dataset/domain/model';
+import { bindItemCommands } from '../../../src/features/diagram-render/presentation/bind-item-commands';
 
-const load = await createModuleLoader();
-const { bindItemCommands } = await load(
-  '/src/features/diagram-render/presentation/bind-item-commands.ts',
-);
+const sceneCommands = {
+  focus() {},
+  focusCanvas() {},
+  highlightPaths() {},
+};
 
 test(
   'команда связи передаёт writer направление и отображает результат',
   async () => {
-    const values = [];
+    const values: string[] = [];
     const item = {
       ...connection(
         'link',
         'a',
         'b',
       ),
-      type: 'edge',
+      type: 'edge' as const,
     };
 
     const commands = bindItemCommands(
       item,
-      {},
+      sceneCommands,
       async (value) => {
         values.push(value);
       },
     );
 
-    assert.equal(await commands.copy(), 'Скопировано');
-    assert.deepEqual(values, ['a → b']);
+    expect(await commands.copy()).toBe('Скопировано');
+    expect(values).toStrictEqual(['a → b']);
   },
 );
 
 test(
   'центрирование возвращает фокус полотну и сообщает об ошибке',
   () => {
-    const item = { id: 'a', type: 'table', label: 'a' };
-    const events = [];
+    const item = table('a');
+    const events: (DiagramItem | string)[] = [];
     const commands = bindItemCommands(
       item,
       {
+        ...sceneCommands,
         focus(target) {
           events.push(target);
         },
@@ -51,52 +53,55 @@ test(
       },
     );
 
-    assert.equal(commands.center(), undefined);
-    assert.deepEqual(events, [item, 'полотно']);
+    expect(commands.center()).toBeUndefined();
+    expect(events).toStrictEqual([item, 'полотно']);
 
     const unavailable = bindItemCommands(
       item,
       {
+        ...sceneCommands,
         focus() {
           throw new Error('Действие недоступно');
         },
         focusCanvas() {
-          assert.fail('Фокус возвращается после успешного центрирования');
+          throw new Error('Фокус возвращается после успешного центрирования');
         },
       },
     );
 
-    assert.equal(unavailable.center(), 'Действие недоступно');
+    expect(unavailable.center()).toBe('Действие недоступно');
   },
 );
 
 test(
   'подсветка путей передаёт выбранный элемент и возвращает ошибку для меню',
   () => {
-    const item = { id: 'a', type: 'table', label: 'a' };
-    const items = [];
+    const item = table('a');
+    const items: DiagramItem[] = [];
     const commands = bindItemCommands(
       item,
       {
+        ...sceneCommands,
         highlightPaths(target) {
           items.push(target);
         },
       },
     );
 
-    assert.equal(commands.highlightPaths(), undefined);
-    assert.deepEqual(items, [item]);
+    expect(commands.highlightPaths()).toBeUndefined();
+    expect(items).toStrictEqual([item]);
 
     const unavailable = bindItemCommands(
       item,
       {
+        ...sceneCommands,
         highlightPaths() {
           throw new Error('Подсветка недоступна');
         },
       },
     );
 
-    assert.equal(unavailable.highlightPaths(), 'Подсветка недоступна');
+    expect(unavailable.highlightPaths()).toBe('Подсветка недоступна');
   },
 );
 
@@ -105,12 +110,12 @@ test(
   async () => {
     const commands = bindItemCommands(
       { id: 'a', type: 'table', label: 'a' },
-      {},
+      sceneCommands,
       async () => {
         throw new Error('Permission denied');
       },
     );
 
-    assert.equal(await commands.copy(), 'Буфер обмена недоступен');
+    expect(await commands.copy()).toBe('Буфер обмена недоступен');
   },
 );

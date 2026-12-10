@@ -1,0 +1,19 @@
+{
+  "watchman": false,
+  "transform": {
+    "^.+\\.tsx?$": [
+      "ts-jest",
+      {
+        "tsconfig": {
+          "esModuleInterop": true,
+          "isolatedModules": true,
+          "module": "CommonJS",
+          "verbatimModuleSyntax": false
+        }
+      }
+    ]
+  },
+  "moduleNameMapper": {
+    "\\.css$": "<rootDir>/tests/style-mock.json"
+  }
+}
