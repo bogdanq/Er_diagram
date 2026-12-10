@@ -1,0 +1,15 @@
+.diagram-popover {
+  width: 18rem;
+  pointer-events: none;
+}
+
+.edge-details {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.25rem;
+  margin: 0;
+}
+
+.edge-details dd {
+  margin: 0;
+}

@@ -1,0 +1,13 @@
+.statusbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0.5rem;
+  font-size: 0.875rem;
+}
+
+@media (max-width: 850px) {
+  .statusbar__help {
+    display: none;
+  }
+}

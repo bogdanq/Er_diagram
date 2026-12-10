@@ -1,0 +1,12 @@
+.positioned-panel {
+  --panel-gap: 12px;
+  position: absolute;
+  z-index: 1;
+  max-width: calc(100% - 2 * var(--panel-gap));
+  max-height: calc(100% - 2 * var(--panel-gap));
+  overflow: auto;
+  overflow-wrap: anywhere;
+  padding: 0.5rem;
+  border: 1px solid;
+  background: Canvas;
+}

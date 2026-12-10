@@ -1,0 +1,29 @@
+.topbar,
+.dataset-stats {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.topbar {
+  justify-content: space-between;
+  padding: 0.5rem;
+  overflow-wrap: anywhere;
+}
+
+.topbar h1,
+.topbar p,
+.dataset-stats,
+.dataset-stats dd {
+  margin: 0;
+}
+
+.topbar h1 {
+  font-size: 1.25rem;
+}
+
+@media (max-width: 620px) {
+  .dataset-stats {
+    display: none;
+  }
+}
